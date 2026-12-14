@@ -32,7 +32,12 @@ What's in it:
 - Field of view slider (launcher and F1 menu, 60-130, 90 = the game's own) to zoom the camera out or in. Above 90 you may see glitches, such as objects popping in or out at the screen edges or parts of levels the game never meant to show: set it back to 90 if something looks wrong.
 - Anti-aliasing (FXAA, SMAA), AMD FSR / CAS and NVIDIA Image Scaling, 16x texture filtering,
   brightness / contrast / gamma / colour.
-- Keyboard and mouse (rebindable), any controller through SDL, vibration.
+- Keyboard and mouse (rebindable), any controller through SDL, vibration. Every connected
+  controller plays as Conan (the one used last), so handhelds such as the ROG Ally and Steam
+  Deck work without a sign-in prompt.
+- Handheld preset (launcher and F1): one click for handheld PCs such as the ROG Ally (720p
+  upscaled with AMD FSR, FXAA, 40 FPS, shaders built before play).
+- Launcher and F1 menu in a bronze-and-blood look (dark leather, bronze and crimson).
 - Button prompts for Xbox, PlayStation or keyboard / mouse (automatic by default).
 - Achievements with pop-ups, save backups, shader cache.
 
