@@ -32,7 +32,8 @@ What's in it:
 - Field of view slider (launcher and F1 menu, 60-130, 90 = the game's own) to zoom the camera out or in. Above 90 you may see glitches, such as objects popping in or out at the screen edges or parts of levels the game never meant to show: set it back to 90 if something looks wrong.
 - Anti-aliasing (FXAA, SMAA), AMD FSR / CAS and NVIDIA Image Scaling, 16x texture filtering,
   brightness / contrast / gamma / colour.
-- Keyboard and mouse (rebindable), any controller through SDL, vibration. Every connected
+- Keyboard and mouse (rebindable), any controller through SDL 2.30 (Xbox, DualShock 4,
+  DualSense and DualSense Edge), vibration. Every connected
   controller plays as Conan (the one used last), so handhelds such as the ROG Ally and Steam
   Deck work without a sign-in prompt.
 - Handheld preset (launcher and F1): one click for handheld PCs such as the ROG Ally (720p
@@ -40,6 +41,14 @@ What's in it:
 - Launcher and F1 menu in a bronze-and-blood look (dark leather, bronze and crimson).
 - Button prompts for Xbox, PlayStation or keyboard / mouse (automatic by default).
 - Achievements with pop-ups, save backups, shader cache.
+- The game's own cheats without unlocking them first, in the launcher's Cheats row and the
+  F1 menu's Cheats tab: Master all moves, Free armour power, Song of Death always on and
+  Invulnerable. Invulnerable reaches Conan when a level or checkpoint loads.
+- The F1 menu works with a controller: hold **Back + Start** (View + Menu; Create + Options on
+  a DualSense) to open or close it. D-pad or left stick moves, A picks, B goes back or closes,
+  LB / RB change tab, the right stick scrolls. The game doesn't see the controller while it's open.
+- The launcher and the F1 menu save to the same `conan.ini`, so a setting changed in one shows
+  in the other.
 
 
 ## Installing (Windows 10/11, 64-bit)
@@ -54,7 +63,7 @@ folder of an already extracted disc, and about 12 GB of free space.
    gets this source code, extracts your disc and builds the game on your PC. The first build
    takes a while (10-30 minutes).
 3. Start **Conan Recompiled** from the desktop shortcut: the launcher has the settings,
-   then press **Play**. In game, F1 opens the settings overlay.
+   then press **Play**. In game, F1 (or Back + Start on a controller) opens the settings overlay.
 
 The launcher's **Check for updates** / **Update now** gets and builds new releases; your
 saves and settings stay.

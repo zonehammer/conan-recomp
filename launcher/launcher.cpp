@@ -101,7 +101,7 @@ namespace
             if (!out)
                 return false;
             if (lines.empty())
-                out << "# Conan Recomp options (F1 in game opens the settings overlay)\n";
+                out << "# Conan Recomp options (F1, or Back + Start on a controller, opens the settings overlay in game)\n";
             for (auto& line : lines)
                 out << line << "\n";
             return bool(out);
@@ -120,7 +120,7 @@ namespace
         kShaderCache, kVideoMode, kPopups, kSkipIntro, kAniso, kSaveBackups, kBrightness, kBrightnessValue, kContrast, kContrastValue, kGamma, kGammaValue, kSaturation, kSaturationValue, kAsyncShaders, kShaderPreload, kLanguage,
         kStatus, kPlay, kSaves, kClearShaders, kKeyboard, kHandheld,
         kVsync, kCheckUpdates, kReportBug, kUpdateText, kPrompts, kWidescreen, kFov, kFovValue,
-        kMonitor, kPadTest, kAchievements, kCheatFirst, kCheatLast = kCheatFirst + 3,
+        kMonitor, kPadTest, kAchievements, kWidescreenHud, kAdaptiveWatch, kCheatFirst, kCheatLast = kCheatFirst + 3,
         kMenuOpenSaves = 500, kMenuBackup, kMenuImportZip, kMenuImportFolder, kMenuClearShaders, kMenuFreeSpace,
         kKeyFirst = 300,                       // one combo per keybinds action
         kKeysOk = kKeyFirst + wet::keybinds::kActionCount, kKeysReset, kKeysCancel,
@@ -141,7 +141,7 @@ namespace
     HWND s_parent = nullptr;   // where Make() puts controls (the main window or the keyboard window)
 
     int s_bannerHeight = 0;
-    constexpr int kWindowHeight = 608;   // logical pixels of controls below the banner
+    constexpr int kWindowHeight = 632;   // logical pixels of controls below the banner
 
     HWND Make(const wchar_t* cls, const wchar_t* text, DWORD style, int x, int y, int w, int h, int id)
     {
@@ -540,6 +540,8 @@ namespace
         s_ini.Set("antialiasing", Selected(kAntialiasing));
         s_ini.Set("vsync", Checked(kVsync));
         s_ini.Set("widescreen", Checked(kWidescreen));
+        s_ini.Set("widescreen_hud", Checked(kWidescreenHud));
+        s_ini.Set("adaptive_watch", Checked(kAdaptiveWatch));
         s_ini.Set("fov", Pos(kFov));
         s_ini.Set("button_prompts", Selected(kPrompts));
         s_ini.Set("mouse_aim", Checked(kMouseAim));
@@ -1447,63 +1449,66 @@ namespace
                      ini.GetString("monitor", ""));
 
         // Controls
-        Group(L"Controls", 10, 186, 330, 138);
+        Group(L"Controls", 10, 186, 330, 162);
         Check(kMouseAim, L"Mouse aim (WASD + mouse)", 22, 204, ini.Get("mouse_aim", 1) != 0, 200);
         Check(kInvertY, L"Invert Y", 230, 204, ini.Get("mouse_invert_y", 0) != 0, 100);
         Label(L"Mouse sensitivity", 22, 234);
         Slider(kSensitivity, kSensitivityValue, 136, 232, 150, 1, 200, ini.Get("mouse_sensitivity", 50), L"");
         Check(kVibration, L"Vibration", 22, 264, ini.Get("vibration", 1) != 0, 90);
         Check(kWidescreen, L"Ultrawide", 116, 264, ini.Get("widescreen", 0) != 0, 92);
+        Check(kWidescreenHud, L"Ultrawide: HUD in the middle (16:9)", 22, 318, ini.Get("widescreen_hud", 1) != 0, 300);
         Make(L"BUTTON", L"Key / mouse...", BS_PUSHBUTTON | WS_TABSTOP, 216, 260, 110, 26, kKeyboard);
         Label(L"Button prompts", 22, 294, 100);
         Combo(kPrompts, 136, 292, 190, { L"Automatic", L"Xbox", L"PlayStation", L"Keyboard / mouse" },
               clampIni("button_prompts", 0, 0, 3));
 
         // Other
-        Group(L"Other", 350, 186, 330, 138);
+        Group(L"Other", 350, 186, 330, 162);
         Check(kShaderCache, L"Shader cache (less stutter after the first time)", 362, 204, ini.Get("shader_cache", 1) != 0, 310);
         Check(kAsyncShaders, L"Don't wait for new shaders (objects may pop in)", 362, 224, ini.Get("async_shaders", 1) != 0, 310);
         Check(kShaderPreload, L"Build all cached shaders before starting (slower start)", 362, 244, ini.Get("shader_preload", 0) != 0, 310);
         Check(kPopups, L"Achievement pop-ups", 362, 264, ini.Get("achievement_popups", 1) != 0, 150);
         Check(kSaveBackups, L"Back up saves at start", 517, 264, ini.Get("save_backups", 1) != 0, 155);
         Make(L"BUTTON", L"Saves ▾", BS_PUSHBUTTON | WS_TABSTOP, 362, 288, 145, 26, kSaves);
+        Check(kAdaptiveWatch, L"Fast memory tracking (off if textures or models glitch)", 362, 318,
+              ini.Get("adaptive_watch", 1) != 0, 310);
         Make(L"BUTTON", L"Clean up ▾", BS_PUSHBUTTON | WS_TABSTOP, 517, 288, 150, 26, kClearShaders);
 
         // Picture (applied with the game's gamma ramp; 0 / 100% = as the game has it)
-        Group(L"Picture", 10, 332, 670, 88);
-        Label(L"Brightness", 22, 350, 72);
-        Slider(kBrightness, kBrightnessValue, 96, 348, 190, -50, 50, clampIni("brightness", 0, -50, 50), L"");
-        Label(L"Contrast", 22, 374, 72);
-        Slider(kContrast, kContrastValue, 96, 372, 190, 50, 150, clampIni("contrast", 100, 50, 150), L"%");
-        Label(L"Gamma", 362, 350, 56);
-        Slider(kGamma, kGammaValue, 420, 348, 200, 50, 200, clampIni("gamma", 100, 50, 200), L"%");
-        Label(L"Colour", 362, 374, 56);
-        Slider(kSaturation, kSaturationValue, 420, 372, 200, 0, 200, clampIni("saturation", 100, 0, 200), L"%");
-        Label(L"Field of view", 22, 398, 72);
-        Slider(kFov, kFovValue, 96, 396, 190, 60, 130, clampIni("fov", 90, 60, 130), L"\u00B0");
-        Make(L"STATIC", L"90 = the game's own; higher zooms out", SS_LEFT, 362, 399, 300, 18, 0);
+        Group(L"Picture", 10, 356, 670, 88);
+        Label(L"Brightness", 22, 374, 72);
+        Slider(kBrightness, kBrightnessValue, 96, 372, 190, -50, 50, clampIni("brightness", 0, -50, 50), L"");
+        Label(L"Contrast", 22, 398, 72);
+        Slider(kContrast, kContrastValue, 96, 396, 190, 50, 150, clampIni("contrast", 100, 50, 150), L"%");
+        Label(L"Gamma", 362, 374, 56);
+        Slider(kGamma, kGammaValue, 420, 372, 200, 50, 200, clampIni("gamma", 100, 50, 200), L"%");
+        Label(L"Colour", 362, 398, 56);
+        Slider(kSaturation, kSaturationValue, 420, 396, 200, 0, 200, clampIni("saturation", 100, 0, 200), L"%");
+        Label(L"Field of view", 22, 422, 72);
+        Slider(kFov, kFovValue, 96, 420, 190, 60, 130, clampIni("fov", 90, 60, 130), L"\u00B0");
+        Make(L"STATIC", L"90 = the game's own; higher zooms out", SS_LEFT, 362, 423, 300, 18, 0);
 
         // Cheats (the game's own; the same tick boxes as F1 > Cheats)
-        Group(L"Cheats", 10, 428, 670, 46);
+        Group(L"Cheats", 10, 452, 670, 46);
         {
             static const wchar_t* kNames[4] = { L"Master all moves", L"Free armour power", L"Song of Death always on",
                                                 L"Invulnerable" };
             static const int kX[4] = { 22, 182, 342, 522 };
             for (int i = 0; i < 4; i++)
-                Check(kCheatFirst + i, kNames[i], kX[i], 448, ini.Get(kCheatKeys[i], 0) != 0, i == 2 ? 175 : 150);
+                Check(kCheatFirst + i, kNames[i], kX[i], 472, ini.Get(kCheatKeys[i], 0) != 0, i == 2 ? 175 : 150);
         }
 
         // Help
-        Group(L"Help", 10, 482, 670, 76);
-        Make(L"BUTTON", L"Check for updates", BS_PUSHBUTTON | WS_TABSTOP, 22, 502, 150, 26, kCheckUpdates);
-        Make(L"BUTTON", L"Report a bug...", BS_PUSHBUTTON | WS_TABSTOP, 186, 502, 150, 26, kReportBug);
-        Make(L"BUTTON", L"Controller test...", BS_PUSHBUTTON | WS_TABSTOP, 350, 502, 150, 26, kPadTest);
-        Make(L"BUTTON", L"Achievements...", BS_PUSHBUTTON | WS_TABSTOP, 514, 502, 150, 26, kAchievements);
-        Make(L"STATIC", L"", SS_LEFT, 22, 534, 640, 18, kUpdateText);
+        Group(L"Help", 10, 506, 670, 76);
+        Make(L"BUTTON", L"Check for updates", BS_PUSHBUTTON | WS_TABSTOP, 22, 526, 150, 26, kCheckUpdates);
+        Make(L"BUTTON", L"Report a bug...", BS_PUSHBUTTON | WS_TABSTOP, 186, 526, 150, 26, kReportBug);
+        Make(L"BUTTON", L"Controller test...", BS_PUSHBUTTON | WS_TABSTOP, 350, 526, 150, 26, kPadTest);
+        Make(L"BUTTON", L"Achievements...", BS_PUSHBUTTON | WS_TABSTOP, 514, 526, 150, 26, kAchievements);
+        Make(L"STATIC", L"", SS_LEFT, 22, 558, 640, 18, kUpdateText);
 
-        wet::theme::SetDim(Make(L"STATIC", L"", SS_LEFT | SS_PATHELLIPSIS, 12, 572, 400, 18, kStatus));
-        Make(L"BUTTON", L"Handheld preset", BS_PUSHBUTTON | WS_TABSTOP, 420, 566, 140, 32, kHandheld);
-        wet::theme::SetPrimary(Make(L"BUTTON", L"PLAY", BS_DEFPUSHBUTTON | WS_TABSTOP, 570, 566, 110, 32, kPlay));
+        wet::theme::SetDim(Make(L"STATIC", L"", SS_LEFT | SS_PATHELLIPSIS, 12, 596, 400, 18, kStatus));
+        Make(L"BUTTON", L"Handheld preset", BS_PUSHBUTTON | WS_TABSTOP, 420, 590, 140, 32, kHandheld);
+        wet::theme::SetPrimary(Make(L"BUTTON", L"PLAY", BS_DEFPUSHBUTTON | WS_TABSTOP, 570, 590, 110, 32, kPlay));
         UpdateStatus();
     }
 
