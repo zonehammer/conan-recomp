@@ -45,6 +45,13 @@ namespace wet::options
     void SetAchievementPopups(bool v);
     bool Vibration();
     void SetVibration(bool v);
+    // The game's own cheats (conan_cheats.cpp), in the order of its options
+    // word's bits: all moves, free armour power, Song of Death, invulnerable.
+    constexpr int kCheatCount = 4;
+    inline constexpr const char* kCheatKeys[kCheatCount] = { "cheat_all_moves", "cheat_armor_power", "cheat_song_of_death",
+                                                             "cheat_invulnerable" };
+    bool Cheat(int i);
+    void SetCheat(int i, bool v);
     bool GpuWait();
     void SetGpuWait(bool v);
     bool Rov();              // EDRAM through rasterizer-ordered views (restart)

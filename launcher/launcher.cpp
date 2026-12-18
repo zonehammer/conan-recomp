@@ -108,6 +108,9 @@ namespace
         }
     };
 
+    // The game's own cheats: conan.ini keys, as options.h kCheatKeys.
+    const char* const kCheatKeys[4] = { "cheat_all_moves", "cheat_armor_power", "cheat_song_of_death", "cheat_invulnerable" };
+
     // ---- Controls ----
     enum : int
     {
@@ -117,7 +120,7 @@ namespace
         kShaderCache, kVideoMode, kPopups, kSkipIntro, kAniso, kSaveBackups, kBrightness, kBrightnessValue, kContrast, kContrastValue, kGamma, kGammaValue, kSaturation, kSaturationValue, kAsyncShaders, kShaderPreload, kLanguage,
         kStatus, kPlay, kSaves, kClearShaders, kKeyboard, kHandheld,
         kVsync, kCheckUpdates, kReportBug, kUpdateText, kPrompts, kWidescreen, kFov, kFovValue,
-        kMonitor, kPadTest, kAchievements,
+        kMonitor, kPadTest, kAchievements, kCheatFirst, kCheatLast = kCheatFirst + 3,
         kMenuOpenSaves = 500, kMenuBackup, kMenuImportZip, kMenuImportFolder, kMenuClearShaders, kMenuFreeSpace,
         kKeyFirst = 300,                       // one combo per keybinds action
         kKeysOk = kKeyFirst + wet::keybinds::kActionCount, kKeysReset, kKeysCancel,
@@ -138,7 +141,7 @@ namespace
     HWND s_parent = nullptr;   // where Make() puts controls (the main window or the keyboard window)
 
     int s_bannerHeight = 0;
-    constexpr int kWindowHeight = 554;   // logical pixels of controls below the banner
+    constexpr int kWindowHeight = 608;   // logical pixels of controls below the banner
 
     HWND Make(const wchar_t* cls, const wchar_t* text, DWORD style, int x, int y, int w, int h, int id)
     {
@@ -547,6 +550,8 @@ namespace
         s_ini.Set("saturation", Pos(kSaturation));
         s_ini.Set("mouse_invert_y", Checked(kInvertY));
         s_ini.Set("vibration", Checked(kVibration));
+        for (int i = 0; i < 4; i++)   // the same keys as options.h kCheatKeys (F1 > Cheats)
+            s_ini.Set(kCheatKeys[i], Checked(kCheatFirst + i));
         s_ini.Set("shader_cache", Checked(kShaderCache));
         s_ini.Set("video_mode", Checked(kVideoMode));
         s_ini.Set("achievement_popups", Checked(kPopups));
@@ -1478,17 +1483,27 @@ namespace
         Slider(kFov, kFovValue, 96, 396, 190, 60, 130, clampIni("fov", 90, 60, 130), L"\u00B0");
         Make(L"STATIC", L"90 = the game's own; higher zooms out", SS_LEFT, 362, 399, 300, 18, 0);
 
-        // Help
-        Group(L"Help", 10, 428, 670, 76);
-        Make(L"BUTTON", L"Check for updates", BS_PUSHBUTTON | WS_TABSTOP, 22, 448, 150, 26, kCheckUpdates);
-        Make(L"BUTTON", L"Report a bug...", BS_PUSHBUTTON | WS_TABSTOP, 186, 448, 150, 26, kReportBug);
-        Make(L"BUTTON", L"Controller test...", BS_PUSHBUTTON | WS_TABSTOP, 350, 448, 150, 26, kPadTest);
-        Make(L"BUTTON", L"Achievements...", BS_PUSHBUTTON | WS_TABSTOP, 514, 448, 150, 26, kAchievements);
-        Make(L"STATIC", L"", SS_LEFT, 22, 480, 640, 18, kUpdateText);
+        // Cheats (the game's own; the same tick boxes as F1 > Cheats)
+        Group(L"Cheats", 10, 428, 670, 46);
+        {
+            static const wchar_t* kNames[4] = { L"Master all moves", L"Free armour power", L"Song of Death always on",
+                                                L"Invulnerable" };
+            static const int kX[4] = { 22, 182, 342, 522 };
+            for (int i = 0; i < 4; i++)
+                Check(kCheatFirst + i, kNames[i], kX[i], 448, ini.Get(kCheatKeys[i], 0) != 0, i == 2 ? 175 : 150);
+        }
 
-        wet::theme::SetDim(Make(L"STATIC", L"", SS_LEFT | SS_PATHELLIPSIS, 12, 518, 400, 18, kStatus));
-        Make(L"BUTTON", L"Handheld preset", BS_PUSHBUTTON | WS_TABSTOP, 420, 512, 140, 32, kHandheld);
-        wet::theme::SetPrimary(Make(L"BUTTON", L"PLAY", BS_DEFPUSHBUTTON | WS_TABSTOP, 570, 512, 110, 32, kPlay));
+        // Help
+        Group(L"Help", 10, 482, 670, 76);
+        Make(L"BUTTON", L"Check for updates", BS_PUSHBUTTON | WS_TABSTOP, 22, 502, 150, 26, kCheckUpdates);
+        Make(L"BUTTON", L"Report a bug...", BS_PUSHBUTTON | WS_TABSTOP, 186, 502, 150, 26, kReportBug);
+        Make(L"BUTTON", L"Controller test...", BS_PUSHBUTTON | WS_TABSTOP, 350, 502, 150, 26, kPadTest);
+        Make(L"BUTTON", L"Achievements...", BS_PUSHBUTTON | WS_TABSTOP, 514, 502, 150, 26, kAchievements);
+        Make(L"STATIC", L"", SS_LEFT, 22, 534, 640, 18, kUpdateText);
+
+        wet::theme::SetDim(Make(L"STATIC", L"", SS_LEFT | SS_PATHELLIPSIS, 12, 572, 400, 18, kStatus));
+        Make(L"BUTTON", L"Handheld preset", BS_PUSHBUTTON | WS_TABSTOP, 420, 566, 140, 32, kHandheld);
+        wet::theme::SetPrimary(Make(L"BUTTON", L"PLAY", BS_DEFPUSHBUTTON | WS_TABSTOP, 570, 566, 110, 32, kPlay));
         UpdateStatus();
     }
 

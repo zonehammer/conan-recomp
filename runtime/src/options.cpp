@@ -31,7 +31,14 @@ namespace wet::options
         std::atomic<bool> s_inCutscene{ false };
         std::atomic<int> s_videoMode{ 1 };
         int s_scale = 1, s_scaleRunning = 1;
-        std::atomic<int> s_aa{ 0 }, s_filter{ 0 }, s_fullscreen{ 0 }, s_showFps{ 0 }, s_sharpness{ 50 }, s_filmGrain{ 100 }, s_fov{ 90 }, s_widescreen{ 0 }, s_widescreenHud{ 1 }, s_hideBorders{ 0 }, s_vsync{ 0 }, s_buttonPrompts{ 0 }, s_mouseAim{ 1 }, s_mouseSens{ 50 }, s_mouseInvert{ 0 }, s_mouseDirect{ 1 }, s_mouseNative{ 1 }, s_skipIntro{ 1 }, s_musicMode{ 0 }, s_musicVolume{ 80 }, s_musicShuffle{ 1 }, s_outfit{ 0 }, s_hair{ 0 }, s_brightness{ 0 }, s_contrast{ 100 }, s_gamma{ 100 }, s_saturation{ 100 }, s_aniso{ 1 }, s_autoBackup{ 1 }, s_shaderCache{ 1 }, s_asyncShaders{ 1 }, s_shaderPreload{ 0 }, s_adaptiveWatch{ 1 }, s_refreshGpuMemory{ 0 }, s_gpuWait{ 1 }, s_rov{ 0 }, s_vibration{ 1 }, s_achievementPopups{ 1 }, s_motionBlur{ 1 }, s_depthOfField{ 1 }, s_cameraShake{ 1 }, s_language{ 0 };
+        std::atomic<int> s_aa{ 0 }, s_filter{ 0 }, s_fullscreen{ 0 }, s_showFps{ 0 }, s_sharpness{ 50 }, s_filmGrain{ 100 }, s_fov{ 90 }, s_widescreen{ 0 }, s_widescreenHud{ 1 }, s_hideBorders{ 0 }, s_vsync{ 0 }, s_buttonPrompts{ 0 }, s_mouseAim{ 1 }, s_mouseSens{ 50 }, s_mouseInvert{ 0 }, s_mouseDirect{ 1 }, s_mouseNative{ 1 }, s_skipIntro{ 1 }, s_musicMode{ 0 }, s_musicVolume{ 80 }, s_musicShuffle{ 1 }, s_outfit{ 0 }, s_hair{ 0 }, s_brightness{ 0 }, s_contrast{ 100 }, s_gamma{ 100 }, s_saturation{ 100 }, s_aniso{ 1 }, s_autoBackup{ 1 }, s_shaderCache{ 1 }, s_asyncShaders{ 1 }, s_shaderPreload{ 0 }, s_adaptiveWatch{ 1 }, s_refreshGpuMemory{ 0 }, s_gpuWait{ 1 }, s_rov{ 0 }, s_vibration{ 1 }, s_achievementPopups{ 1 }, s_motionBlur{ 1 }, s_depthOfField{ 1 }, s_cameraShake{ 1 }, s_language{ 0 }, s_cheats{ 0 };
+        int CheatIndex(const char* key)
+        {
+            for (int i = 0; i < kCheatCount; i++)
+                if (!std::strcmp(key, kCheatKeys[i]))
+                    return i;
+            return -1;
+        }
         constexpr const char* kFile = "conan.ini";
         // Mouse button bindings: left, right, middle, back (X1), forward (X2).
         constexpr const char* kMouseKeys[5] = { "mouse_left", "mouse_right", "mouse_middle", "mouse_back", "mouse_forward" };
@@ -127,6 +134,9 @@ namespace wet::options
 #endif
             std::fprintf(f, "# vibration: controller rumble on (1) or off (0)\n");
             std::fprintf(f, "vibration = %d\n", s_vibration.load());
+            std::fprintf(f, "# cheats: the game's own cheats, on (1) or off (0); launcher Cheats, F1 > Cheats\n");
+            for (int i = 0; i < kCheatCount; i++)
+                std::fprintf(f, "%s = %d\n", kCheatKeys[i], (s_cheats.load() >> i) & 1);
             std::fprintf(f, "# achievement_popups: show \"Achievement unlocked\" pop-ups (1) or not (0)\n");
             std::fprintf(f, "achievement_popups = %d\n", s_achievementPopups.load());
             std::fprintf(f, "# video_mode: 1 = while a video plays, run at 30 FPS with the slower thread wake-ups (avoids video flicker)\n");
@@ -339,6 +349,7 @@ namespace wet::options
                 else if (!std::strcmp(key, "vsync")) s_vsync = value != 0;
                 else if (!std::strcmp(key, "button_prompts")) s_buttonPrompts = Clamp(value, 0, 3);
                 else if (!std::strcmp(key, "vibration")) s_vibration = value != 0;
+                else if (int c = CheatIndex(key); c >= 0) s_cheats = value ? (s_cheats | (1 << c)) : (s_cheats & ~(1 << c));
                 else if (!std::strcmp(key, "gpu_wait")) s_gpuWait = value != 0;
                 else if (!std::strcmp(key, "rov")) s_rov = value != 0;
                 else if (!std::strcmp(key, "adaptive_watch")) s_adaptiveWatch = value != 0;
@@ -609,6 +620,14 @@ namespace wet::options
     void SetAchievementPopups(bool v) { s_achievementPopups = v; Save(); }
     bool Vibration() { return s_vibration.load(std::memory_order_relaxed) != 0; }
     void SetVibration(bool v) { s_vibration = v; Save(); }
+    bool Cheat(int i) { return i >= 0 && i < kCheatCount && ((s_cheats.load(std::memory_order_relaxed) >> i) & 1); }
+    void SetCheat(int i, bool v)
+    {
+        if (i < 0 || i >= kCheatCount)
+            return;
+        s_cheats = v ? (s_cheats | (1 << i)) : (s_cheats & ~(1 << i));
+        Save();
+    }
     bool GpuWait() { return s_gpuWait.load(std::memory_order_relaxed) != 0; }
     void SetGpuWait(bool v) { s_gpuWait = v; Save(); }
     bool Rov() { return s_rov.load(std::memory_order_relaxed) != 0; }

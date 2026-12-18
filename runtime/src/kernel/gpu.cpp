@@ -912,8 +912,15 @@ static void UpdatePauseQuit(PPCContext& ctx)
     }
 }
 
+#if GAME_CONAN
+namespace wet::cheats { void ApplyCheats(); }
+#endif
+
 GUEST_IMPORT(VdSwap)
 {
+#if GAME_CONAN
+    cheats::ApplyCheats();
+#endif
     uint32_t buffer = Arg(ctx, 0), fetch = Arg(ctx, 1);
     uint32_t frontPtr = Arg(ctx, 5), widthPtr = Arg(ctx, 8), heightPtr = Arg(ctx, 9);
     uint32_t front = frontPtr ? Ld32(frontPtr) : 0;
