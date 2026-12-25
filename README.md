@@ -22,7 +22,7 @@ nothing derived from the game is ever committed.
 
 **Early release (0.1.x).** The game boots, plays its videos and is playable (tested through the first levels) with
 sound, saves and achievements. Expect bugs; please include `conan.log` with any
-report (the launcher's **Report a bug...** button zips the logs for you).
+report (**Report a bug** under Help in the launcher zips the logs for you).
 
 What's in it:
 
@@ -38,18 +38,28 @@ What's in it:
   Deck work without a sign-in prompt.
 - Handheld preset (launcher and F1): one click for handheld PCs such as the ROG Ally (720p
   upscaled with AMD FSR, FXAA, 40 FPS, shaders built before play).
-- Launcher and F1 menu in a bronze-and-blood look (dark leather, bronze and crimson).
+- Launcher and F1 menu made for the game: forged bronze, leather and steel, with the same sections,
+  options and lettering in both. Both work with a mouse, a keyboard or a controller.
 - Button prompts for Xbox, PlayStation or keyboard / mouse (automatic by default).
 - Achievements with pop-ups, save backups, shader cache.
-- The game's own cheats without unlocking them first, in the launcher's Cheats row and the
-  F1 menu's Cheats tab: Master all moves, Free armour power, Song of Death always on and
+- The game's own cheats without unlocking them first, under Cheats in the launcher and the
+  F1 menu: Master all moves, Free armour power, Song of Death always on and
   Invulnerable. Invulnerable reaches Conan when a level or checkpoint loads.
 - The F1 menu works with a controller: hold **Back + Start** (View + Menu; Create + Options on
   a DualSense) to open or close it. D-pad or left stick moves, A picks, B goes back or closes,
-  LB / RB change tab, the right stick scrolls. The game doesn't see the controller while it's open.
+  LB / RB change section, the right stick scrolls. The game doesn't see the controller while it's open.
 - The launcher and the F1 menu save to the same `conan.ini`, so a setting changed in one shows
   in the other.
 
+## What's new in 0.1.13
+
+- New launcher and F1 menu, drawn for Conan: forged bronze, leather, steel and swords as sliders.
+  Every option is in both, and the launcher now works with a controller too.
+- New in the F1 menu: Reset to defaults, Shader cache and Build shaders first.
+- Fast memory tracking is now off unless you turn it on: it could make textures or models glitch.
+- V-Sync applies at once, and the handheld preset turns it on for even frame pacing.
+- The fixes our newest recompilations have, in the recompiler, kernel and renderer. Shaders are
+  built once more after this update.
 
 ## Installing (Windows 10/11, 64-bit)
 
@@ -65,7 +75,7 @@ folder of an already extracted disc, and about 12 GB of free space.
 3. Start **Conan Recompiled** from the desktop shortcut: the launcher has the settings,
    then press **Play**. In game, F1 (or Back + Start on a controller) opens the settings overlay.
 
-The launcher's **Check for updates** / **Update now** gets and builds new releases; your
+**Updates** under Help in the launcher gets and builds new releases; your
 saves and settings stay.
 
 ## Building by hand
@@ -107,6 +117,7 @@ saves and settings stay.
   reference for the console's behaviour.
 - [SDL2](https://www.libsdl.org/), [Dear ImGui](https://github.com/ocornut/imgui),
   [FFmpeg](https://ffmpeg.org/), [NVIDIA Image Scaling](https://github.com/NVIDIAGameWorks/NVIDIAImageScaling).
+- The menus' lettering: Alegreya and Cinzel, under the SIL Open Font Licence (`menu/fonts`).
 
 ## Legal
 
