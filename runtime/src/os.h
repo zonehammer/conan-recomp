@@ -50,6 +50,7 @@ namespace wet::os
     bool StartThread(ThreadFn fn, void* arg, size_t stackSize);
     [[noreturn]] void ExitCurrentThread();
     void YieldThread();
+    void ShortSleep();   // about 0.3 ms, for waits that would otherwise keep a core busy
     void SleepNs(uint64_t ns);
     uint32_t CurrentHostThreadId();
 
@@ -79,6 +80,7 @@ namespace wet::os
     void OpenConsole();
     // Refresh rate of the game's display (options::Monitor, else the main one) in Hz (60 if unknown).
     int DisplayRefreshRate();
+    double DisplayRefreshRateExact();   // 119.88, where DisplayRefreshRate says 119
     // The user's Windows display language, as a primary language id (LANG_*; 0 if unknown).
     int UserLanguageId();
     // The game's display: its desktop rectangle (false if unknown).
