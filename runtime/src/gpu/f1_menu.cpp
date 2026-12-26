@@ -284,6 +284,7 @@ namespace wet::f1
                 { "saturation", o::Saturation, colour(3) },
                 { "anisotropic_filtering", o::AnisotropicFiltering, [](int v) { o::SetAnisotropicFiltering(v != 0); Picture(); } },
                 { "fps", o::ConfiguredFps, o::SetFps },
+                { "high_fps_fix", o::HighFpsFix, [](int v) { o::SetHighFpsFix(v != 0); } },
                 { "video_mode", o::VideoMode, o::SetVideoMode },
                 { "shader_cache", o::ShaderCache, o::SetShaderCache },
                 { "async_shaders", o::AsyncShaders, [](int v) { o::SetAsyncShaders(v != 0); Picture(); } },

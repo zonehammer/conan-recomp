@@ -32,6 +32,7 @@ namespace wet::options
         std::atomic<int> s_cutsceneFps{ 1 };   // in-game cutscenes at 30 FPS
         std::atomic<bool> s_inCutscene{ false };
         std::atomic<int> s_videoMode{ 1 };
+        std::atomic<int> s_highFpsFix{ 1 };   // above 30 FPS: enemies and movement at the game's own speed (conan_time.cpp)
         int s_scale = 1, s_scaleRunning = 1;
         std::atomic<bool> s_vsyncRunning{ false };   // V-Sync as the screen has it now
         std::atomic<float> s_pacedFps{ 0 };          // the exact rate when frames are paced to the display (0: not)
@@ -153,6 +154,8 @@ namespace wet::options
             std::fprintf(f, "# Conan Recomp options (F1, or Back + Start on a controller, opens the settings overlay in game)\n");
             std::fprintf(f, "# fps: 30 (the game's own) up to 360, or 0 = match the monitor's refresh rate - F6 cycles in game\n");
             std::fprintf(f, "fps = %d\n", s_fps.load());
+            std::fprintf(f, "# high_fps_fix: 1 = above 30 FPS the enemies think 30 times a second, as on the console, and movement and the clock follow each frame's exact time; 0 = the game's own timing. No effect at 30\n");
+            std::fprintf(f, "high_fps_fix = %d\n", s_highFpsFix.load());
             std::fprintf(f, "# resolution_scale: 1 = 720p (the game's own), 2 = 1440p, 3 = 2160p (4K); needs a restart\n");
             std::fprintf(f, "resolution_scale = %d\n", s_scale);
             std::fprintf(f, "# antialiasing: 0 = off, 1 = FXAA, 2 = FXAA extreme, 3 = SMAA (sharper, best with Direct3D 12)\n");
@@ -433,6 +436,7 @@ namespace wet::options
                 else if (!std::strcmp(key, "filter")) s_filter = Clamp(value, 0, 3);
                 else if (!std::strcmp(key, "achievement_popups")) s_achievementPopups = value != 0;
                 else if (!std::strcmp(key, "video_mode")) s_videoMode = value != 0;
+                else if (!std::strcmp(key, "high_fps_fix")) s_highFpsFix = value != 0;
                 else if (!std::strcmp(key, "cutscene_30fps")) s_cutsceneFps = value != 0;
                 else if (!std::strcmp(key, "async_shaders")) s_asyncShaders = value != 0;
                 else if (!std::strcmp(key, "shader_preload")) s_shaderPreload = value != 0;
@@ -551,6 +555,8 @@ namespace wet::options
             Log(v ? "Cutscene: 30 FPS until it ends" : "Cutscene over: back to %d FPS", Fps());
     }
     void SetVideoMode(bool v) { s_videoMode = v; Save(); }
+    bool HighFpsFix() { return s_highFpsFix.load(std::memory_order_relaxed) != 0; }
+    void SetHighFpsFix(bool v) { s_highFpsFix = v; Save(); }
     void SetFpsOverride(int fps)
     {
         s_fpsOverride = fps;

@@ -123,3 +123,22 @@ PPC_FUNC_IMPL(__imp__sub_824DF4D8) {
 PPC_FUNC_IMPL(__imp__sub_824DFCB8) {
 	PPC_FUNC_PROLOGUE();
 }
+// Conan: the frame timer, the enemies and the physics step (conan_time.cpp).
+PPC_FUNC_IMPL(__imp__sub_821D2F90) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_8225D238) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_82260078) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_82261B30) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_82324810) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_824AF160) {
+	PPC_FUNC_PROLOGUE();
+}

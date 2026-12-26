@@ -22,6 +22,9 @@ namespace wet::options
     void SetCutsceneFps30(bool v);
     void SetInCutscene(bool v);
     void SetVideoMode(bool v);
+    // Above 30 FPS: enemies and movement at the game's own speed (conan_time.cpp).
+    bool HighFpsFix();
+    void SetHighFpsFix(bool v);
     void SetFps(int fps);
     void CycleFps();
 

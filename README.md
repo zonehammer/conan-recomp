@@ -28,6 +28,7 @@ What's in it:
 
 - Resolution 720p / 1440p / 4K, frame rate 30 up to 360 FPS (or your monitor's), V-Sync,
   borderless fullscreen and monitor choice.
+- High frame rate fix (on trial, on by default): above 30 FPS the enemies make their decisions 30 times a second, as on the console, and movement and the clock follow each frame's exact time. Launcher or F1 > Performance.
 - Ultrawide (21:9, 32:9): gameplay fills the screen with a wider view (Hor+), the HUD stays 16:9 in the middle, and menus and movies are shown 16:9.
 - Field of view slider (launcher and F1 menu, 60-130, 90 = the game's own) to zoom the camera out or in. Above 90 you may see glitches, such as objects popping in or out at the screen edges or parts of levels the game never meant to show: set it back to 90 if something looks wrong.
 - Anti-aliasing (FXAA, SMAA), AMD FSR / CAS and NVIDIA Image Scaling, 16x texture filtering,
