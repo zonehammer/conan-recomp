@@ -4771,7 +4771,7 @@ index 0ec70a7..0adf1df 100644
 +        apply_gamma_constants.filter_strength =
 +            float(std::clamp(
 +                wet_screen_filter_strength.load(std::memory_order_relaxed), 0,
-+                100)) /
++                200)) /
 +            100.0f;
 +        apply_gamma_constants.pad = 0;
 +#endif
@@ -7940,7 +7940,7 @@ new file mode 100644
 index 0000000..605ba98
 --- /dev/null
 +++ b/src/xenia/gpu/d3d12/wet_colour.h
-@@ -0,0 +1,218 @@
+@@ -0,0 +1,222 @@
 +/**
 + * WET recomp: brightness / contrast / gamma / saturation (wet.ini, F1).
 + * Applied in the pass that already applies the game's gamma ramp to the front
@@ -8097,7 +8097,11 @@ index 0000000..605ba98
 +  o = lerp(luma.xxx, o, xe_saturation);
 +  o = saturate((o - 0.5f) * xe_contrast + 0.5f + xe_brightness);
 +  if (xe_filter != 0u) {
-+    o = lerp(o, FrFilter(o, id.xy), xe_filter_strength);
++    o = lerp(o, FrFilter(o, id.xy), min(xe_filter_strength, 1.0f));
++    if (xe_filter_strength > 1.0f) {
++      // Past 100% the filter goes over its own result once more.
++      o = lerp(o, FrFilter(o, id.xy), xe_filter_strength - 1.0f);
++    }
 +  }
 +  float a = 1.0f;
 +#ifdef FXAA_LUMA

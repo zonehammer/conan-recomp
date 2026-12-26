@@ -31,7 +31,8 @@ What's in it:
 - Anti-aliasing (FXAA, SMAA), AMD FSR / CAS and NVIDIA Image Scaling, 16x texture filtering,
   brightness / contrast / gamma / colour.
 - A slider for each of the game's own effects, under Filters in the launcher and the F1 menu:
-  bloom, depth of field, colour filter, fog, outlines and camera shake, from none to as designed.
+  bloom, depth of field, colour filter, fog, outlines and camera shake, from none to double the
+  game's own strength (0 to 200%, 100% = as designed).
   An extra screen filter (film grain, drained, comic, CRT, vivid) can be laid over the picture.
 - Keyboard and mouse (rebindable), any controller through SDL 2.30 (Xbox, DualShock 4,
   DualSense and DualSense Edge), vibration. Every connected

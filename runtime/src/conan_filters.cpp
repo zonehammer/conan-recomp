@@ -4,14 +4,15 @@
 // the "Painters Edge" step before it). Each step has a settings block that the
 // level fills in by name (bloom_intensity, HSV_Saturation, ...). Here a step
 // runs with its settings scaled for that one call, and the block is put back
-// after it. At 100% nothing is touched.
+// after it. At 100% nothing is touched; the strength goes up to 200%.
 //
 //   Bloom           sub_82551030   bloom_intensity (0x82CBE778)
 //   Depth of field  sub_825547A8   DepthOfField_Far_Amount (+40), _Near_Amount (+56)
 //   Colour filter   sub_825522D0   the HSV_ values, towards "no change"
 //   Outlines        sub_82552CB8   Outline_Scale (+16), the dark line round characters
 //   Fog             sub_824E5E50   the fog table by distance: at 50% fog is where
-//                                  it was at twice the distance, at 0% there is none
+//                                  it was at twice the distance, at 200% where it was at
+//                                  half of it, at 0% there is none
 //   Camera shake    sub_82284DD8   how far a shake moves the camera (f1)
 //
 // The tone mapping and the slow adaptation to bright and dark places are left
@@ -24,6 +25,7 @@
 #include "options.h"
 #include "ppc_context.h"
 
+#include <algorithm>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
@@ -44,7 +46,8 @@ extern "C" void __imp__sub_825547A8(PPCContext& ctx, uint8_t* base);
 namespace
 {
     constexpr uint32_t kBloomIntensity = 0x82CBE778;
-    constexpr uint32_t kDofFar = 40, kDofNear = 56;
+    // Depth of field: where the blur starts and is full (32, 36 far; 48, 52 near), and how strong.
+    constexpr uint32_t kDofFar = 40, kDofNear = 56, kDofFarFrom = 32, kDofNearFrom = 48;
     constexpr uint32_t kOutlineScale = 16;
 
     // HSV_ values and what each is when it changes nothing (the game's own starting values).
@@ -67,7 +70,8 @@ namespace
     // Depth fog: up to six ranges (near, far), drawn into a table that every object reads.
     constexpr uint32_t kFogRanges = 0x82C29724, kFogActive = 0x82C29720, kFogOn = 0x82C29830;
     constexpr uint32_t kFogNearPlane = 0x82A257E0;   // the camera the table was made for
-    constexpr int kFogValues = 12;
+    constexpr uint32_t kFogColourNear = 0x82C29760, kFogColourFar = 0x82C297C0;   // of each range, 16 bytes
+    constexpr int kFogMost = 6, kFogValues = kFogMost * 2;
     int s_fogBuilt = 100;
 
     float LdF(uint32_t a) { uint32_t u = Ld32(a); float f; std::memcpy(&f, &u, 4); return f; }
@@ -115,12 +119,27 @@ PPC_FUNC(sub_825547A8)
          nearOwn, LdF(block + 48), LdF(block + 52));
     if (strength == 100)
         return __imp__sub_825547A8(ctx, base);
-    // At 0 the game skips the blur altogether.
-    StF(block + kDofFar, farOwn * strength / 100.0f);
-    StF(block + kDofNear, nearOwn * strength / 100.0f);
+    // At 0 the game skips the blur altogether. The blur can't be more than full (1): what is left
+    // of a higher strength brings the far blur closer and the near blur further out.
+    const float farWanted = farOwn * strength / 100.0f, nearWanted = nearOwn * strength / 100.0f;
+    const float farNew = std::min(farWanted, std::max(farOwn, 1.0f)), nearNew = std::min(nearWanted, std::max(nearOwn, 1.0f));
+    const float farMore = farNew > 0 ? farWanted / farNew : 1, nearMore = nearNew > 0 ? nearWanted / nearNew : 1;
+    const float points[4] = { LdF(block + kDofFarFrom), LdF(block + kDofFarFrom + 4), LdF(block + kDofNearFrom), LdF(block + kDofNearFrom + 4) };
+    StF(block + kDofFar, farNew);
+    StF(block + kDofNear, nearNew);
+    for (int i = 0; i < 2; i++)
+    {
+        StF(block + kDofFarFrom + i * 4, points[i] / farMore);
+        StF(block + kDofNearFrom + i * 4, points[2 + i] * nearMore);
+    }
     __imp__sub_825547A8(ctx, base);
     StF(block + kDofFar, farOwn);
     StF(block + kDofNear, nearOwn);
+    for (int i = 0; i < 2; i++)
+    {
+        StF(block + kDofFarFrom + i * 4, points[i]);
+        StF(block + kDofNearFrom + i * 4, points[2 + i]);
+    }
 }
 
 PPC_FUNC(sub_825522D0)
@@ -135,7 +154,12 @@ PPC_FUNC(sub_825522D0)
     if (strength == 100)
         return __imp__sub_825522D0(ctx, base);
     for (int i = 0; i < kColours; i++)
-        StF(block + kColour[i].offset, kColour[i].value + (own[i] - kColour[i].value) * strength / 100.0f);
+    {
+        float v = kColour[i].value + (own[i] - kColour[i].value) * strength / 100.0f;
+        if (kColour[i].value == 1)   // a factor: past 100% it must not turn the colours round
+            v = std::max(v, std::min(own[i], 0.0f));
+        StF(block + kColour[i].offset, v);
+    }
     __imp__sub_825522D0(ctx, base);
     for (int i = 0; i < kColours; i++)
         StF(block + kColour[i].offset, own[i]);
@@ -168,7 +192,44 @@ PPC_FUNC(sub_824E5E50)
     // Empty ranges leave the table as it is with the fog switched off.
     for (int i = 0; i < kFogValues; i++)
         StF(kFogRanges + i * 4, strength ? LdF(kFogRanges + i * 4) * 100.0f / strength : 0.0f);
+    // Thicker fog ends nearer, and past its end there is none: one more range keeps its last
+    // colour up to where it ended. With all six in use, the last one is stretched to there.
+    const uint32_t active = Ld32(kFogActive);
+    uint32_t spareNear[4], spareFar[4];
+    const bool thicker = strength > 100 && active > 0 && active <= uint32_t(kFogMost);
+    const bool extend = thicker && active < uint32_t(kFogMost);
+    uint32_t last = 0;
+    for (uint32_t i = 1; thicker && i < active; i++)
+        if (LdF(kFogRanges + i * 8 + 4) > LdF(kFogRanges + last * 8 + 4))
+            last = i;
+    float end;
+    std::memcpy(&end, &own[last * 2 + 1], 4);
+    if (thicker && !extend)
+        StF(kFogRanges + last * 8 + 4, end);
+    if (extend)
+    {
+        StF(kFogRanges + active * 8, LdF(kFogRanges + last * 8 + 4));
+        StF(kFogRanges + active * 8 + 4, end);
+        for (int k = 0; k < 4; k++)
+        {
+            spareNear[k] = Ld32(kFogColourNear + active * 16 + k * 4);
+            spareFar[k] = Ld32(kFogColourFar + active * 16 + k * 4);
+            const uint32_t colour = Ld32(kFogColourFar + last * 16 + k * 4);
+            St32(kFogColourNear + active * 16 + k * 4, colour);
+            St32(kFogColourFar + active * 16 + k * 4, colour);
+        }
+        St32(kFogActive, active + 1);
+    }
     __imp__sub_824E5E50(ctx, base);
+    if (extend)
+    {
+        St32(kFogActive, active);
+        for (int k = 0; k < 4; k++)
+        {
+            St32(kFogColourNear + active * 16 + k * 4, spareNear[k]);
+            St32(kFogColourFar + active * 16 + k * 4, spareFar[k]);
+        }
+    }
     for (int i = 0; i < kFogValues; i++)
         St32(kFogRanges + i * 4, own[i]);
 }

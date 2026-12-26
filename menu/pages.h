@@ -76,12 +76,12 @@ namespace menu
             all.push_back({ "filters", "Filters", "The game's own effects. 100% is how it was made.", [this] {
                 static const int kLooks[] = { 0, 1, 2, 3, 5, 9 };
                 return std::vector<Row>{
-                    Bar("Bloom", "bloom", 0, 100, "%", "The glow round bright things."),
-                    Bar("Depth of field", "dof_strength", 0, 100, "%", "How blurred things far away or very near are. 0% is a little faster."),
-                    Bar("Colour filter", "colour_filter", 0, 100, "%", "The tint and contrast each level puts on the picture. 0% shows plain colours."),
-                    Bar("Fog", "fog", 0, 100, "%", "Lower puts the fog further away. 0% has none."),
-                    Bar("Outlines", "outlines", 0, 100, "%", "The dark line round characters."),
-                    Bar("Camera shake", "shake_strength", 0, 100, "%", "How much hits shake the camera."),
+                    Bar("Bloom", "bloom", 0, 200, "%", "The glow round bright things."),
+                    Bar("Depth of field", "dof_strength", 0, 200, "%", "How blurred things far away or very near are. 0% is a little faster."),
+                    Bar("Colour filter", "colour_filter", 0, 200, "%", "The tint and contrast each level puts on the picture. 0% shows plain colours."),
+                    Bar("Fog", "fog", 0, 200, "%", "Lower puts the fog further away, higher brings it closer. 0% has none."),
+                    Bar("Outlines", "outlines", 0, 200, "%", "The dark line round characters."),
+                    Bar("Camera shake", "shake_strength", 0, 200, "%", "How much hits shake the camera."),
                     List("Screen filter", { "Off", "Film Grit (film grain)", "Cold Front (red kept)", "Comic Ink", "Arcade (CRT)", "Vivid (rich colour)" },
                                [this] {
                                    for (int i = 0; i < 6; i++)
@@ -90,7 +90,7 @@ namespace menu
                                    return 0;
                                },
                                [this](int v) { set("screen_filter", kLooks[std::clamp(v, 0, 5)]); }, "An extra look laid over the picture, not one of the game's own."),
-                    Bar("Filter strength", "screen_filter_strength", 0, 100, "%", "How strong the screen filter is."),
+                    Bar("Filter strength", "screen_filter_strength", 0, 200, "%", "How strong the screen filter is."),
                 };
             } });
             all.push_back({ "performance", "Performance", "Frame rate, videos and shader loading.", [this] {
