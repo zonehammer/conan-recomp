@@ -78,7 +78,6 @@ namespace
 
     float LdF(uint32_t a) { uint32_t u = Ld32(a); float f; std::memcpy(&f, &u, 4); return f; }
     void StF(uint32_t a, float f) { uint32_t u; std::memcpy(&u, &f, 4); St32(a, u); }
-    uint64_t Ld64(uint32_t a) { return uint64_t(Ld32(a)) << 32 | Ld32(a + 4); }
 
     bool Env(const char* name) { return std::getenv(name) != nullptr; }
     const bool s_oldEnemies = Env("CONAN_OLD_ENEMIES"), s_oldPhysics = Env("CONAN_OLD_PHYSICS"), s_oldClock = Env("CONAN_OLD_CLOCK");
