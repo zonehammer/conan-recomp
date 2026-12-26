@@ -1534,7 +1534,7 @@ namespace wet::renderer
             localtime_r(&t, &tm);
 #endif
             char name[96];
-            std::strftime(name, sizeof(name), "screenshots/WET_%Y-%m-%d_%H-%M-%S", &tm);
+            std::strftime(name, sizeof(name), "screenshots/Conan_%Y-%m-%d_%H-%M-%S", &tm);
             std::string path = name;
             for (int n = 2; std::filesystem::exists(path + ".png", ec); n++)
                 path = std::string(name) + "_" + std::to_string(n);
