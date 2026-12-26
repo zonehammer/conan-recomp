@@ -3,6 +3,7 @@
 #include "../../menu/bindings.h"
 #include "../../menu/pages.h"
 #include "achievements.h"
+#include "gpu/renderer.h"
 #include "input.h"
 #include "options.h"
 #include "wet_version.h"
@@ -284,6 +285,7 @@ namespace wet::f1
                 { "saturation", o::Saturation, colour(3) },
                 { "anisotropic_filtering", o::AnisotropicFiltering, [](int v) { o::SetAnisotropicFiltering(v != 0); Picture(); } },
                 { "fps", o::ConfiguredFps, o::SetFps },
+                { "in_between_frames", o::InBetween, o::SetInBetween },
                 { "video_mode", o::VideoMode, o::SetVideoMode },
                 { "shader_cache", o::ShaderCache, o::SetShaderCache },
                 { "async_shaders", o::AsyncShaders, [](int v) { o::SetAsyncShaders(v != 0); Picture(); } },
@@ -396,6 +398,13 @@ namespace wet::f1
                     rows.push_back(menu::Note("NIS needs Direct3D 12: AMD FSR is used instead."));
             });
             add("performance", [](std::vector<Row>& rows) {
+                if (o::InBetweenRunning())
+                {
+                    rows.push_back(menu::Note("The game runs at 30 FPS while in-between frames are on."));
+                    return;
+                }
+                if (o::InBetween() && !wet::renderer::InBetweenSupported())
+                    rows.push_back(menu::Note("In-between frames need Direct3D 12."));
                 const int running = o::Fps(), wanted = o::ConfiguredFps() ? o::ConfiguredFps() : o::MonitorRefreshRate();
                 if (running != wanted)
                     rows.push_back(menu::Note("A video or cutscene is playing: " + std::to_string(running) + " FPS until it ends."));

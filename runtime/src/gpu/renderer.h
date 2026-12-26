@@ -39,6 +39,9 @@ namespace wet::renderer
     void SetCursorHidden(bool hidden);
     void SetVsync(bool on);   // makes the swap chain again, so it applies at once
     // Guest vblank rate (60 Hz normally).
+    // In-between frames: a second picture for every frame of the game's.
+    bool InBetweenSupported();   // Direct3D 12 with host render targets
+    void SetInBetween(bool on);
     void SetVsyncRate(double hz);   // fractional for frame pacing (79.92 at 119.88 Hz)
     // Frame pacing counters (1 ms bins, the last is 63 ms and longer) since the
     // start: what = 0 for the swaps (each frame handed to the host), 1 for the

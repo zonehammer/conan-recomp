@@ -91,6 +91,7 @@ namespace menu
                                           "30 is the game's own. The rate changes how enemies behave."));
                 if (index() == 9)
                     rows.push_back(Slide("Custom rate", 30, 360, " FPS", [this] { return std::clamp(get("fps"), 30, 360); }, [this](int v) { set("fps", v); }, "Any rate from 30 to 360."));
+                rows.push_back(Tick("In-between frames", "in_between_frames", "Trial: the game stays at 30, so enemies act normally, but 60 are shown."));
                 rows.push_back(Tick("Videos at 30 FPS", "video_mode", "Avoids flicker in the game's videos."));
                 rows.push_back(Tick("Shader cache", "shader_cache", "Less stutter after the first time."));
                 rows.push_back(Tick("Don't wait for shaders", "async_shaders", "Less stutter; an object may appear a moment late instead."));

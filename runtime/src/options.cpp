@@ -32,6 +32,7 @@ namespace wet::options
         std::atomic<int> s_cutsceneFps{ 1 };   // in-game cutscenes at 30 FPS
         std::atomic<bool> s_inCutscene{ false };
         std::atomic<int> s_videoMode{ 1 };
+        std::atomic<int> s_inBetween{ 0 };   // in-between frames: the game at 30, shown at 60
         int s_scale = 1, s_scaleRunning = 1;
         std::atomic<bool> s_vsyncRunning{ false };   // V-Sync as the screen has it now
         std::atomic<float> s_pacedFps{ 0 };          // the exact rate when frames are paced to the display (0: not)
@@ -95,6 +96,10 @@ namespace wet::options
         void ApplyFps()
         {
             int fps = CurrentFps();
+            // In-between frames: two pictures shown for each of the game's.
+            const bool between = InBetweenRunning();
+            renderer::SetInBetween(between);
+            const int pictures = between ? 2 : 1;
 #if GAME_WET
             // Above 60 the guest's vblank runs faster too (one present per vblank,
             // WetPresentIntervalHook).
@@ -119,25 +124,26 @@ namespace wet::options
             uint32_t interval = 0;
             float paced = 0;
             double hz = os::DisplayRefreshRateExact();
+            const int shown = fps * pictures;
             if (const char* v = std::getenv("WET_PRESENT_INTERVAL"))
                 interval = uint32_t(std::clamp(std::atoi(v), 0, 8));
             else if (s_vsyncRunning && fps > 0)
             {
                 for (uint32_t n = 1; n <= 8; n++)
-                    if (std::abs(hz / n - fps) < fps * 0.005)
+                    if (std::abs(hz / n - shown) < shown * 0.005)
                     {
                         interval = n;
                         break;
                     }
             }
-            if (interval && std::abs(hz / interval - fps) < fps * 0.005)
+            if (interval && std::abs(hz / interval - shown) < shown * 0.005)
                 paced = float(hz / interval * 1.0002);
             s_pacedFps = paced;
             renderer::SetPresentInterval(interval, hz);
             if (paced > 0)
             {
                 // Two vblanks a frame.
-                double vblank = double(paced) * 2;
+                double vblank = double(paced) * 2 / pictures;
                 renderer::SetVsyncRate(vblank);
                 Log("Frame pacing: guest vblank %.3f Hz (display %.3f Hz, %u refreshes a frame)", vblank, hz, interval);
             }
@@ -153,6 +159,8 @@ namespace wet::options
             std::fprintf(f, "# Conan Recomp options (F1, or Back + Start on a controller, opens the settings overlay in game)\n");
             std::fprintf(f, "# fps: 30 (the game's own) up to 360, or 0 = match the monitor's refresh rate - F6 cycles in game\n");
             std::fprintf(f, "fps = %d\n", s_fps.load());
+            std::fprintf(f, "# in_between_frames: 1 = the game runs at its own 30 FPS and a picture halfway between each two of its frames is drawn as well, so 60 are shown (Direct3D 12; on trial), 0 = off. fps has no effect while it is on\n");
+            std::fprintf(f, "in_between_frames = %d\n", s_inBetween.load());
             std::fprintf(f, "# resolution_scale: 1 = 720p (the game's own), 2 = 1440p, 3 = 2160p (4K); needs a restart\n");
             std::fprintf(f, "resolution_scale = %d\n", s_scale);
             std::fprintf(f, "# antialiasing: 0 = off, 1 = FXAA, 2 = FXAA extreme, 3 = SMAA (sharper, best with Direct3D 12)\n");
@@ -433,6 +441,7 @@ namespace wet::options
                 else if (!std::strcmp(key, "filter")) s_filter = Clamp(value, 0, 3);
                 else if (!std::strcmp(key, "achievement_popups")) s_achievementPopups = value != 0;
                 else if (!std::strcmp(key, "video_mode")) s_videoMode = value != 0;
+                else if (!std::strcmp(key, "in_between_frames")) s_inBetween = value != 0;
                 else if (!std::strcmp(key, "cutscene_30fps")) s_cutsceneFps = value != 0;
                 else if (!std::strcmp(key, "async_shaders")) s_asyncShaders = value != 0;
                 else if (!std::strcmp(key, "shader_preload")) s_shaderPreload = value != 0;
@@ -528,6 +537,8 @@ namespace wet::options
             return o;
         if (s_inCutscene.load(std::memory_order_relaxed) && s_cutsceneFps.load(std::memory_order_relaxed))
             return 30;
+        if (InBetweenRunning())
+            return 30;
         int f = s_fps.load(std::memory_order_relaxed);
         return f ? f : MonitorHz();
     }
@@ -551,6 +562,26 @@ namespace wet::options
             Log(v ? "Cutscene: 30 FPS until it ends" : "Cutscene over: back to %d FPS", Fps());
     }
     void SetVideoMode(bool v) { s_videoMode = v; Save(); }
+    bool InBetween() { return s_inBetween.load(std::memory_order_relaxed) != 0; }
+    bool InBetweenRunning()
+    {
+        // Not in videos: they are pictures, there is nothing to move halfway.
+        return InBetween() && !s_fpsOverride.load(std::memory_order_relaxed) && renderer::InBetweenSupported();
+    }
+    void SetInBetween(bool v)
+    {
+        if (s_inBetween.exchange(v) == int(v))
+            return;
+        ApplyFps();
+        Save();
+        if (!v)
+            Log("Options: in-between frames off, the game at %d FPS", Fps());
+        else if (InBetweenRunning())
+            Log("Options: in-between frames on, the game at 30 FPS and 60 shown");
+        else
+            Log("Options: in-between frames on, but not used (%s)", renderer::InBetweenSupported() ? "a video is playing" : "they need Direct3D 12");
+    }
+    void RendererChanged() { ApplyFps(); }
     void SetFpsOverride(int fps)
     {
         s_fpsOverride = fps;
@@ -568,6 +599,12 @@ namespace wet::options
     }
     void CycleFps()
     {
+        // The rate set has no effect with them on: F6 first goes back to it.
+        if (InBetween())
+        {
+            SetInBetween(false);
+            return;
+        }
         int cur = s_fps, next = kRates[0];
         for (size_t i = 0; i < sizeof(kRates) / sizeof(kRates[0]); i++)
             if (kRates[i] == cur)
@@ -587,6 +624,7 @@ namespace wet::options
         s_aa = 1;
         s_filter = 2;
         s_fps = 40;
+        s_inBetween = 0;
         s_shaderCache = 1;
         s_asyncShaders = 1;
         s_shaderPreload = 1;

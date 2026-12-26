@@ -24,6 +24,13 @@ namespace wet::options
     void SetVideoMode(bool v);
     void SetFps(int fps);
     void CycleFps();
+    // In-between frames (Direct3D 12): the game runs at 30 and a picture halfway
+    // between each two of its frames is drawn as well. Running: right now (not
+    // while a video plays).
+    bool InBetween();
+    bool InBetweenRunning();
+    void SetInBetween(bool v);
+    void RendererChanged();   // Direct3D 12 didn't start: what depends on it goes off
 
     // Rendering resolution scale: 1 (720p, the game's own), 2 (1440p), 3 (2160p / 4K).
     // Takes effect at the next start; RunningResolutionScale is the current one.

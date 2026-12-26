@@ -207,7 +207,7 @@ namespace
     // ---- The options and what they are before you change them ----
     struct Option { const char* key; int def; bool keep; };   // keep: "Reset to defaults" leaves it alone
     const Option kOptions[] = {
-        { "fps", 30, false }, { "resolution_scale", 1, true }, { "fullscreen", 0, true }, { "show_fps", 0, false },
+        { "fps", 30, false }, { "in_between_frames", 0, false }, { "resolution_scale", 1, true }, { "fullscreen", 0, true }, { "show_fps", 0, false },
         { "filter", 0, true }, { "sharpness", 50, false }, { "antialiasing", 0, true }, { "vsync", 0, false },
         { "widescreen", 0, false }, { "widescreen_hud", 1, false }, { "fast_memory_tracking", 0, false }, { "fov", 90, false },
         { "button_prompts", 0, false }, { "mouse_aim", 1, false }, { "mouse_sensitivity", 50, false }, { "mouse_invert_y", 0, false },
@@ -959,7 +959,7 @@ namespace
     // Handheld PCs (Ryzen Z1 Extreme class): 720p + FSR, FXAA, 40 FPS with V-Sync, shaders built first.
     void HandheldPreset()
     {
-        const std::pair<const char*, int> kPreset[] = { { "resolution_scale", 1 }, { "filter", 2 }, { "antialiasing", 1 }, { "fps", 40 }, { "vsync", 1 },
+        const std::pair<const char*, int> kPreset[] = { { "resolution_scale", 1 }, { "filter", 2 }, { "antialiasing", 1 }, { "fps", 40 }, { "in_between_frames", 0 }, { "vsync", 1 },
                                                         { "async_shaders", 1 }, { "shader_preload", 1 }, { "shader_cache", 1 }, { "gpu_wait", 1 } };
         for (auto& [key, value] : kPreset)
             s_ini.Set(key, value);

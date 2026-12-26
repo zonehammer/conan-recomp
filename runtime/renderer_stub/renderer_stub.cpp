@@ -16,6 +16,8 @@ namespace wet::renderer
     void RequestBurstCapture() {}
     void SetShaderCacheRoot(const std::string&) {}
     void SetCursorHidden(bool) {}
+    bool InBetweenSupported() { return false; }
+    void SetInBetween(bool) {}
     void SetVsyncRate(uint32_t) {}
     uint32_t EarlyVblanks() { return 0; }
     void NoteGameplayView() {}

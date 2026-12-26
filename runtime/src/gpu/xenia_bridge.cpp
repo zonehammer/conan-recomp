@@ -250,6 +250,7 @@ namespace
     std::unique_ptr<xe::cpu::Processor> s_processor;
     std::unique_ptr<xe::kernel::KernelState> s_kernel;
     std::unique_ptr<xe::gpu::GraphicsSystem> s_graphics;
+    std::atomic<bool> s_notDirect3D12{ false };   // known once the renderer has started
     uint32_t s_resolutionScale = 1;   // rendering resolution = 1280x720 x this
 
     // Width / height of the main monitor (16:9 if unknown).
@@ -497,6 +498,7 @@ namespace
         {
             auto now = std::chrono::steady_clock::now();
             uint32_t frames = s_graphics && s_graphics->command_processor() ? s_graphics->command_processor()->wet_swap_count() : 0;
+            frames += xe::gpu::wet_between_shown.load(std::memory_order_relaxed);
             double dt = std::chrono::duration<double>(now - fpsStart_).count();
             if (dt >= 0.5)
             {
@@ -1218,6 +1220,8 @@ namespace wet::renderer
         if (!s_graphics)
         {
             s_backend = "Vulkan";
+            s_notDirect3D12 = true;
+            options::RendererChanged();
             s_graphics = std::make_unique<xe::gpu::vulkan::VulkanGraphicsSystem>();
             status = s_graphics->Setup(s_processor.get(), s_kernel.get(), appContext, true);
         }
@@ -1353,6 +1357,16 @@ namespace wet::renderer
         });
 #endif
     }
+
+    bool InBetweenSupported()
+    {
+#if WET_HAVE_D3D12
+        return !s_notDirect3D12;
+#else
+        return false;
+#endif
+    }
+    void SetInBetween(bool on) { xe::gpu::wet_between_enabled = on; }
 
     void SetVsyncRate(double hz)
     {
