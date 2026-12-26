@@ -34,6 +34,17 @@ The launcher:
 | <img src="docs/screenshots/launcher-graphics.jpg" alt="Launcher, Graphics page"> | <img src="docs/screenshots/launcher-filters.jpg" alt="Launcher, Filters page"> |
 | <img src="docs/screenshots/launcher-performance.jpg" alt="Launcher, Performance page"> | <img src="docs/screenshots/launcher-controls.jpg" alt="Launcher, Controls page"> |
 
+The game:
+
+| | |
+|:---:|:---:|
+| <img src="docs/screenshots/arena.jpg" alt="Enemies close in on Conan in the ruins"> | <img src="docs/screenshots/fight.jpg" alt="An 8-hit combo"> |
+| <img src="docs/screenshots/jungle.jpg" alt="Conan after a fight in the jungle"> | <img src="docs/screenshots/main-menu.jpg" alt="The main menu with PlayStation prompts"> |
+
+At 32:9, with the HUD kept in the middle:
+
+<img src="docs/screenshots/ultrawide.jpg" alt="The ruins at 32:9">
+
 ## Features
 
 | | |
