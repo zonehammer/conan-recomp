@@ -123,3 +123,44 @@ PPC_FUNC_IMPL(__imp__sub_824DF4D8) {
 PPC_FUNC_IMPL(__imp__sub_824DFCB8) {
 	PPC_FUNC_PROLOGUE();
 }
+// Conan: the frame timer, the enemies and the physics step (conan_time.cpp).
+PPC_FUNC_IMPL(__imp__sub_821D2F90) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_8225D238) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_82260078) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_82261B30) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_82324810) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_824AF160) {
+	PPC_FUNC_PROLOGUE();
+}
+// Conan: the picture effects and the camera shake (conan_filters.cpp).
+PPC_FUNC_IMPL(__imp__sub_82284DD8) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_824E5E50) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_824E6160) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_82551030) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_825522D0) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_82552CB8) {
+	PPC_FUNC_PROLOGUE();
+}
+PPC_FUNC_IMPL(__imp__sub_825547A8) {
+	PPC_FUNC_PROLOGUE();
+}

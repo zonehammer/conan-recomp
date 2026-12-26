@@ -384,6 +384,41 @@ namespace wet::os
         return 60;
     }
 
+    double DisplayRefreshRateExact()
+    {
+        MONITORINFOEXW info{};
+        if (GameDisplay(info))
+        {
+            UINT32 pathCount = 0, modeCount = 0;
+            if (GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &pathCount, &modeCount) == ERROR_SUCCESS && pathCount)
+            {
+                std::vector<DISPLAYCONFIG_PATH_INFO> paths(pathCount);
+                std::vector<DISPLAYCONFIG_MODE_INFO> modes(modeCount);
+                if (QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, &pathCount, paths.data(), &modeCount, modes.data(), nullptr) ==
+                    ERROR_SUCCESS)
+                {
+                    for (UINT32 i = 0; i < pathCount; i++)
+                    {
+                        DISPLAYCONFIG_SOURCE_DEVICE_NAME name{};
+                        name.header.type = DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME;
+                        name.header.size = sizeof(name);
+                        name.header.adapterId = paths[i].sourceInfo.adapterId;
+                        name.header.id = paths[i].sourceInfo.id;
+                        const DISPLAYCONFIG_RATIONAL& r = paths[i].targetInfo.refreshRate;
+                        if (DisplayConfigGetDeviceInfo(&name.header) == ERROR_SUCCESS &&
+                            _wcsicmp(name.viewGdiDeviceName, info.szDevice) == 0 && r.Denominator && r.Numerator)
+                        {
+                            double hz = double(r.Numerator) / double(r.Denominator);
+                            if (hz >= 30 && hz <= 1000)
+                                return hz;
+                        }
+                    }
+                }
+            }
+        }
+        return DisplayRefreshRate();
+    }
+
     bool GameDisplayRect(int& x, int& y, int& width, int& height)
     {
         MONITORINFOEXW info{};
@@ -499,6 +534,7 @@ namespace wet::os
     void SetDiagnosticWatch(DiagFaultHandler, DiagStepHandler) {}
     void OpenConsole() {}
     int DisplayRefreshRate() { return 60; }
+    double DisplayRefreshRateExact() { return 60.0; }
     int UserLanguageId() { return 0; }
     bool GameDisplayRect(int&, int&, int&, int&) { return false; }
     uint32_t CurrentHostThreadId() { return uint32_t(syscall(SYS_gettid)); }
@@ -560,6 +596,25 @@ namespace wet::os
 
     void YieldThread() { std::this_thread::yield(); }
     void SleepNs(uint64_t ns) { std::this_thread::sleep_for(std::chrono::nanoseconds(ns)); }
+
+    void ShortSleep()
+    {
+#ifdef _WIN32
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+        thread_local HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+        LARGE_INTEGER due;
+        due.QuadPart = -3000;   // 0.3 ms, in 100 ns
+        if (timer && SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE))
+            WaitForSingleObject(timer, 5);
+        else
+            SwitchToThread();
+#else
+        timespec t{ 0, 300000 };
+        nanosleep(&t, nullptr);
+#endif
+    }
 
     uint64_t MonotonicNs()
     {

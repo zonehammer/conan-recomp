@@ -1,6 +1,26 @@
 cmake_minimum_required(VERSION 3.20)
 project(ConanRecomp C CXX)
 
+# A first configure that fails (no compiler found yet, say) leaves empty Release
+# flags in the cache, and every later configure keeps them: the whole runtime
+# and the GPU emulator were then built without optimisation, several times
+# slower. Put the usual flags back whenever they are missing.
+foreach(_lang C CXX)
+    if(CMAKE_${_lang}_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+        set(_rel "/O2 /Ob2 /DNDEBUG")
+        set(_rwd "/Zi /O2 /Ob1 /DNDEBUG")
+    else()
+        set(_rel "-O3 -DNDEBUG")
+        set(_rwd "-O2 -g -DNDEBUG")
+    endif()
+    if(NOT CMAKE_${_lang}_FLAGS_RELEASE MATCHES "[-/]O")
+        set(CMAKE_${_lang}_FLAGS_RELEASE "${_rel}" CACHE STRING "" FORCE)
+    endif()
+    if(NOT CMAKE_${_lang}_FLAGS_RELWITHDEBINFO MATCHES "[-/]O")
+        set(CMAKE_${_lang}_FLAGS_RELWITHDEBINFO "${_rwd}" CACHE STRING "" FORCE)
+    endif()
+endforeach()
+
 # Release version (VERSION file) plus the git commit, e.g. "0.1.0 (f421997)".
 file(READ ${CMAKE_CURRENT_SOURCE_DIR}/VERSION WET_VERSION)
 string(STRIP "${WET_VERSION}" WET_VERSION)
@@ -155,10 +175,17 @@ include(cmake/sdl.cmake)
 # ---------------------------------------------------------------------------
 if(WIN32)
     enable_language(RC)
-    add_executable(ConanLauncher WIN32 launcher/launcher.cpp launcher/launcher.rc)
+    add_executable(ConanLauncher WIN32 launcher/launcher.cpp launcher/launcher.rc menu/menu.rc)
     set_target_properties(ConanLauncher PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/runtime)
-    target_compile_definitions(ConanLauncher PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN)
-    target_include_directories(ConanLauncher PRIVATE ${WET_VERSION_INCLUDE} ${CMAKE_SOURCE_DIR}/runtime/src)
+    target_compile_definitions(ConanLauncher PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN MENU_LAUNCHER)
+    file(GLOB WET_MENU_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/menu/art/* ${CMAKE_CURRENT_SOURCE_DIR}/menu/fonts/*.ttf)
+    set_source_files_properties(menu/menu.rc PROPERTIES OBJECT_DEPENDS "${WET_MENU_FILES}")
+    target_include_directories(ConanLauncher PRIVATE ${WET_VERSION_INCLUDE} ${CMAKE_SOURCE_DIR}/runtime/src
+        ${CMAKE_SOURCE_DIR}/thirdparty/xenia/third_party/stb ${CMAKE_SOURCE_DIR}/thirdparty/xenia/third_party/imgui)
+    if(WET_HAVE_SDL)   # controllers in the launcher, as in the game
+        target_link_libraries(ConanLauncher PRIVATE SDL2::SDL2-static)
+        target_compile_definitions(ConanLauncher PRIVATE LAUNCHER_HAVE_SDL=1)
+    endif()
     target_link_libraries(ConanLauncher PRIVATE comctl32 comdlg32 shell32 winhttp advapi32 winmm ole32 windowscodecs uuid dxgi)
     # Icon: launcher/conan.ico, or your own launcher/launcher.ico (not in git) instead.
     if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/launcher/launcher.ico)
