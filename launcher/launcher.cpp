@@ -212,6 +212,8 @@ namespace
         { "widescreen", 0, false }, { "widescreen_hud", 1, false }, { "fast_memory_tracking", 0, false }, { "fov", 90, false },
         { "button_prompts", 0, false }, { "mouse_aim", 1, false }, { "mouse_sensitivity", 50, false }, { "mouse_invert_y", 0, false },
         { "brightness", 0, false }, { "contrast", 100, false }, { "gamma", 100, false }, { "saturation", 100, false },
+        { "bloom", 100, false }, { "dof_strength", 100, false }, { "colour_filter", 100, false }, { "fog", 100, false },
+        { "outlines", 100, false }, { "shake_strength", 100, false }, { "screen_filter", 0, false }, { "screen_filter_strength", 100, false },
         { "vibration", 1, false }, { "shader_cache", 1, false }, { "video_mode", 1, false }, { "achievement_popups", 1, false },
         { "skip_intro", 1, false }, { "anisotropic_filtering", 1, false }, { "save_backups", 1, false },
         { "async_shaders", 1, false }, { "shader_preload", 0, false }, { "language", 0, false },

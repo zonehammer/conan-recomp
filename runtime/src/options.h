@@ -23,6 +23,16 @@ namespace wet::options
     void SetInCutscene(bool v);
     void SetVideoMode(bool v);
     // Above 30 FPS: enemies and movement at the game's own speed (conan_time.cpp).
+    // Conan's own picture effects and camera shake, 0 (none) to 100 (as designed): conan_filters.cpp.
+    enum class Effect { Bloom, DepthOfField, ColourFilter, Fog, Outlines, CameraShake, Count };
+    int EffectStrength(Effect effect);
+    void SetEffectStrength(Effect effect, int v);
+    // A look laid over the final picture (wet_colour.h in the Xenia patch): 0 off, 1 grain, 2 drained,
+    // 3 comic, 5 CRT, 9 vivid, and its strength 0-100.
+    int ScreenFilter();
+    void SetScreenFilter(int v);
+    int ScreenFilterStrength();
+    void SetScreenFilterStrength(int v);
     bool HighFpsFix();
     void SetHighFpsFix(bool v);
     void SetFps(int fps);

@@ -37,6 +37,18 @@ namespace wet::options
         std::atomic<bool> s_vsyncRunning{ false };   // V-Sync as the screen has it now
         std::atomic<float> s_pacedFps{ 0 };          // the exact rate when frames are paced to the display (0: not)
         std::atomic<int> s_aa{ 0 }, s_filter{ 0 }, s_fullscreen{ 0 }, s_showFps{ 0 }, s_sharpness{ 50 }, s_filmGrain{ 100 }, s_fov{ 90 }, s_widescreen{ 0 }, s_widescreenHud{ 1 }, s_hideBorders{ 0 }, s_vsync{ 0 }, s_buttonPrompts{ 0 }, s_mouseAim{ 1 }, s_mouseSens{ 50 }, s_mouseInvert{ 0 }, s_mouseDirect{ 1 }, s_mouseNative{ 1 }, s_skipIntro{ 1 }, s_musicMode{ 0 }, s_musicVolume{ 80 }, s_musicShuffle{ 1 }, s_outfit{ 0 }, s_hair{ 0 }, s_brightness{ 0 }, s_contrast{ 100 }, s_gamma{ 100 }, s_saturation{ 100 }, s_aniso{ 1 }, s_autoBackup{ 1 }, s_shaderCache{ 1 }, s_asyncShaders{ 1 }, s_shaderPreload{ 0 }, s_adaptiveWatch{ 0 }, s_refreshGpuMemory{ 0 }, s_gpuWait{ 1 }, s_rov{ 0 }, s_vibration{ 1 }, s_achievementPopups{ 1 }, s_motionBlur{ 1 }, s_depthOfField{ 1 }, s_cameraShake{ 1 }, s_language{ 0 }, s_cheats{ 0 };
+        // The game's own effects (options.h Effect) and the look laid over the picture.
+        constexpr int kEffects = int(Effect::Count);
+        constexpr const char* kEffectKeys[kEffects] = { "bloom", "dof_strength", "colour_filter", "fog", "outlines", "shake_strength" };
+        std::atomic<int> s_effects[kEffects] = { 100, 100, 100, 100, 100, 100 };
+        std::atomic<int> s_screenFilter{ 0 }, s_screenFilterStrength{ 100 };
+        int EffectIndex(const char* key)
+        {
+            for (int i = 0; i < kEffects; i++)
+                if (!std::strcmp(key, kEffectKeys[i]))
+                    return i;
+            return -1;
+        }
         int CheatIndex(const char* key)
         {
             for (int i = 0; i < kCheatCount; i++)
@@ -156,6 +168,12 @@ namespace wet::options
             std::fprintf(f, "fps = %d\n", s_fps.load());
             std::fprintf(f, "# high_fps_fix: 1 = above 30 FPS the enemies think 30 times a second, as on the console, and movement and the clock follow each frame's exact time; 0 = the game's own timing. No effect at 30\n");
             std::fprintf(f, "high_fps_fix = %d\n", s_highFpsFix.load());
+            std::fprintf(f, "# The strength of the game's own effects, 0 (none) to 100 (as designed): glow, distance blur, each level's colours, fog,\n");
+            std::fprintf(f, "# the dark line round characters, camera shake\n");
+            for (int i = 0; i < kEffects; i++)
+                std::fprintf(f, "%s = %d\n", kEffectKeys[i], s_effects[i].load());
+            std::fprintf(f, "# screen_filter: 0 off, 1 Film Grit (grain), 2 Cold Front (drained, red kept), 3 Comic Ink, 5 Arcade (CRT), 9 Vivid; strength 0-100\n");
+            std::fprintf(f, "screen_filter = %d\nscreen_filter_strength = %d\n", s_screenFilter.load(), s_screenFilterStrength.load());
             std::fprintf(f, "# resolution_scale: 1 = 720p (the game's own), 2 = 1440p, 3 = 2160p (4K); needs a restart\n");
             std::fprintf(f, "resolution_scale = %d\n", s_scale);
             std::fprintf(f, "# antialiasing: 0 = off, 1 = FXAA, 2 = FXAA extreme, 3 = SMAA (sharper, best with Direct3D 12)\n");
@@ -437,6 +455,9 @@ namespace wet::options
                 else if (!std::strcmp(key, "achievement_popups")) s_achievementPopups = value != 0;
                 else if (!std::strcmp(key, "video_mode")) s_videoMode = value != 0;
                 else if (!std::strcmp(key, "high_fps_fix")) s_highFpsFix = value != 0;
+                else if (EffectIndex(key) >= 0) s_effects[EffectIndex(key)] = Clamp(value, 0, 100);
+                else if (!std::strcmp(key, "screen_filter")) s_screenFilter = (value >= 0 && value <= 3) || value == 5 || value == 9 ? value : 0;
+                else if (!std::strcmp(key, "screen_filter_strength")) s_screenFilterStrength = Clamp(value, 0, 100);
                 else if (!std::strcmp(key, "cutscene_30fps")) s_cutsceneFps = value != 0;
                 else if (!std::strcmp(key, "async_shaders")) s_asyncShaders = value != 0;
                 else if (!std::strcmp(key, "shader_preload")) s_shaderPreload = value != 0;
@@ -555,6 +576,12 @@ namespace wet::options
             Log(v ? "Cutscene: 30 FPS until it ends" : "Cutscene over: back to %d FPS", Fps());
     }
     void SetVideoMode(bool v) { s_videoMode = v; Save(); }
+    int EffectStrength(Effect effect) { return s_effects[int(effect)].load(std::memory_order_relaxed); }
+    void SetEffectStrength(Effect effect, int v) { s_effects[int(effect)] = Clamp(v, 0, 100); Save(); }
+    int ScreenFilter() { return s_screenFilter.load(std::memory_order_relaxed); }
+    void SetScreenFilter(int v) { s_screenFilter = v; Save(); }
+    int ScreenFilterStrength() { return s_screenFilterStrength.load(std::memory_order_relaxed); }
+    void SetScreenFilterStrength(int v) { s_screenFilterStrength = Clamp(v, 0, 100); Save(); }
     bool HighFpsFix() { return s_highFpsFix.load(std::memory_order_relaxed) != 0; }
     void SetHighFpsFix(bool v) { s_highFpsFix = v; Save(); }
     void SetFpsOverride(int fps)

@@ -2,9 +2,6 @@
 
 # Conan Recompiled
 
-**Note: the game's logic is tied to the frame rate (FPS). The frame rate you pick changes
-how the enemy AI behaves. This can't be fixed without a full rewrite of the game.**
-
 A work-in-progress native Windows port of **Conan** (Xbox 360, 2007) made by **static
 recompilation**: the game's PowerPC code is translated to C++ and compiled for x64, then
 run on a small runtime that plays the part of the console. Graphics and audio use
@@ -28,11 +25,14 @@ What's in it:
 
 - Resolution 720p / 1440p / 4K, frame rate 30 up to 360 FPS (or your monitor's), V-Sync,
   borderless fullscreen and monitor choice.
-- High frame rate fix (on trial, on by default): above 30 FPS the enemies make their decisions 30 times a second, as on the console, and movement and the clock follow each frame's exact time. Launcher or F1 > Performance.
+- High frame rate fix (on by default): above 30 FPS the enemies make their decisions 30 times a second, as on the console, and movement and the clock follow each frame's exact time. Launcher or F1 > Performance.
 - Ultrawide (21:9, 32:9): gameplay fills the screen with a wider view (Hor+), the HUD stays 16:9 in the middle, and menus and movies are shown 16:9.
 - Field of view slider (launcher and F1 menu, 60-130, 90 = the game's own) to zoom the camera out or in. Above 90 you may see glitches, such as objects popping in or out at the screen edges or parts of levels the game never meant to show: set it back to 90 if something looks wrong.
 - Anti-aliasing (FXAA, SMAA), AMD FSR / CAS and NVIDIA Image Scaling, 16x texture filtering,
   brightness / contrast / gamma / colour.
+- A slider for each of the game's own effects, under Filters in the launcher and the F1 menu:
+  bloom, depth of field, colour filter, fog, outlines and camera shake, from none to as designed.
+  An extra screen filter (film grain, drained, comic, CRT, vivid) can be laid over the picture.
 - Keyboard and mouse (rebindable), any controller through SDL 2.30 (Xbox, DualShock 4,
   DualSense and DualSense Edge), vibration. Every connected
   controller plays as Conan (the one used last), so handhelds such as the ROG Ally and Steam
@@ -58,6 +58,10 @@ What's in it:
   Every option is in both, and the launcher now works with a controller too.
 - New in the F1 menu: Reset to defaults, Shader cache and Build shaders first.
 - Fast memory tracking is now off unless you turn it on: it could make textures or models glitch.
+- High frame rate fix: enemies fight as they should above 30 FPS, and movement and the clock keep
+  their normal speed at any frame rate.
+- New Filters page with a slider for bloom, depth of field, the colour filter, fog, outlines and
+  camera shake, and a screen filter.
 - V-Sync applies at once, and the handheld preset turns it on for even frame pacing.
 - The fixes our newest recompilations have, in the recompiler, kernel and renderer. Shaders are
   built once more after this update.

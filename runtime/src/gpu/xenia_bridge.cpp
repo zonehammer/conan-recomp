@@ -425,6 +425,8 @@ namespace
         xe::gpu::d3d12::wet_contrast = wet::options::Contrast();
         xe::gpu::d3d12::wet_gamma = wet::options::Gamma();
         xe::gpu::d3d12::wet_saturation = wet::options::Saturation();
+        xe::gpu::d3d12::wet_screen_filter = wet::options::ScreenFilter();
+        xe::gpu::d3d12::wet_screen_filter_strength = wet::options::ScreenFilterStrength();
 #endif
         if (!s_graphics)
             return;
@@ -1177,6 +1179,8 @@ namespace wet::renderer
         xe::gpu::d3d12::wet_contrast = options::Contrast();
         xe::gpu::d3d12::wet_gamma = options::Gamma();
         xe::gpu::d3d12::wet_saturation = options::Saturation();
+        xe::gpu::d3d12::wet_screen_filter = options::ScreenFilter();
+        xe::gpu::d3d12::wet_screen_filter_strength = options::ScreenFilterStrength();
         xe::gpu::d3d12::wet_preload_pipelines = options::ShaderPreload();
 #endif
         xe::gpu::wet_gpu_progress = renderer_host::GpuProgress;
