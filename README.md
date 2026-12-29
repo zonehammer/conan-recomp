@@ -20,6 +20,10 @@
   <a href="https://github.com/zonehammer/conan-recomp/issues">Report a problem</a>
 </p>
 
+<p align="center">
+  <a href="https://ko-fi.com/zonehammer"><img src="https://img.shields.io/badge/Tip%20me%20on%20Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white" alt="Tip me on Ko-fi"></a>
+</p>
+
 > [!IMPORTANT]
 > **This repository contains no game data.** You need your own copy of Conan for Xbox 360
 > (title ID `545107DA`). Setup extracts your disc and builds the game on your PC.
